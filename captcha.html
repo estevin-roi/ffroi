@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Verificação de Segurança</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com/"></script>
+  <style>
+    body {
+      background-color: #f9fafb;
+      font-family: sans-serif;
+    }
+    .captcha-box {
+      background: white;
+      border-radius: 0.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      padding: 2rem;
+      max-width: 24rem;
+      margin: 4rem auto;
+    }
+    .captcha-image {
+      background: #f3f4f6;
+      border: 1px dashed #d1d5db;
+      border-radius: 0.375rem;
+      padding: 1rem;
+      text-align: center;
+      font-family: monospace;
+      font-size: 1.5rem;
+      letter-spacing: 0.25rem;
+      margin: 1rem 0;
+      user-select: none;
+    }
+    .input-captcha {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #d1d5db;
+      border-radius: 0.375rem;
+      font-size: 1rem;
+    }
+    .btn-verificar {
+      background-color: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 0.375rem;
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 1rem;
+    }
+    .btn-verificar:hover {
+      background-color: #dc2626;
+    }
+    .error-message {
+      color: #dc2626;
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="captcha-box">
+    <h1 class="text-2xl font-bold text-center text-gray-800 mb-6">Verificação de Segurança</h1>
+
+    <p class="text-gray-600 text-center mb-6">Digite os caracteres abaixo para continuar</p>
+
+    <div class="captcha-image" id="captchaDisplay">
+      <!-- O captcha será gerado aqui -->
+    </div>
+
+    <div class="flex justify-between items-center mb-4">
+      <button onclick="generateCaptcha()" class="text-sm text-blue-600 hover:underline">Gerar novo código</button>
+      <button onclick="speakCaptcha()" class="text-sm text-blue-600 hover:underline">Ouvir código</button>
+    </div>
+
+    <input
+      type="text"
+      class="input-captcha"
+      id="userInput"
+      placeholder="Digite o código acima"
+      maxlength="6"
+    >
+
+    <button class="btn-verificar" onclick="verifyCaptcha()">Verificar</button>
+
+    <div id="errorMessage" class="error-message"></div>
+  </div>
+
+  <script>
+    let currentCaptcha = "";
+
+    // Função para gerar caracteres aleatórios para o CAPTCHA
+    function generateCaptcha() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+      let captcha = "";
+      for (let i = 0; i < 6; i++) {
+        captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      currentCaptcha = captcha;
+
+      // Exibir o CAPTCHA com alguns elementos visuais para dificultar leitura por bots
+      let displayText = "";
+      for (let char of captcha) {
+        // Adiciona rotação aleatória e cor diferente para cada caractere
+        const rotation = Math.floor(Math.random() * 21) - 10; // -10 a 10 graus
+        const colors = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6'];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        displayText += `<span style="display:inline-block; transform: rotate(${rotation}deg); color: ${color};">${char}</span>`;
+      }
+
+      document.getElementById("captchaDisplay").innerHTML = displayText;
+      document.getElementById("userInput").value = "";
+      document.getElementById("errorMessage").textContent = "";
+    }
+
+    // Função para verificar o CAPTCHA inserido pelo usuário
+    function verifyCaptcha() {
+      const userInput = document.getElementById("userInput").value;
+      const errorMessage = document.getElementById("errorMessage");
+
+      if (userInput === "") {
+        errorMessage.textContent = "Por favor, digite o código.";
+        return;
+      }
+
+      // Converter ambos para maiúsculas para comparar (aceita maiúsculas e minúsculas)
+      if (userInput.toUpperCase() === currentCaptcha.toUpperCase()) {
+        // CAPTCHA correto - redirecionar para a página principal
+        window.location.href = "https://respondaplayer.shop/";
+      } else {
+        errorMessage.textContent = "Código incorreto. Tente novamente.";
+        generateCaptcha(); // Gerar novo captcha após erro
+      }
+    }
+
+    // Função para falar o captcha (acessibilidade)
+    function speakCaptcha() {
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(currentCaptcha);
+        utterance.lang = 'pt-BR';
+        speechSynthesis.speak(utterance);
+      } else {
+        alert("Seu navegador não suporta leitura de texto.");
+      }
+    }
+
+    // Event listener para pressionar Enter no campo de entrada
+    document.getElementById("userInput").addEventListener("keyup", function(event) {
+      if (event.key === "Enter") {
+        verifyCaptcha();
+      }
+    });
+
+    // Impede que o usuário volte para cá usando o botão de voltar do navegador
+    window.history.pushState(null, null, location.href);
+    window.onpopstate = function () {
+        window.history.go(1);
+    };
+
+    // Gerar um captcha quando a página carregar
+    window.onload = generateCaptcha;
+  </script>
+</body>
+</html>
